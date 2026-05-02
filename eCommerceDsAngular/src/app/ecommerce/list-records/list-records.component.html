@@ -1,0 +1,229 @@
+<!-- Hero Section -->
+<div
+  class="bg-gray-900 pb-4 flex items-center"
+  style="background-color: #111827; padding-top: 2rem"
+>
+  <div class="container text-center w-full">
+    <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-4">
+      Discover Exclusive Records
+    </h1>
+    <p class="text-lg text-white max-w-2xl mx-auto">
+      Explore our unique collection of vinyls and albums from your favorite
+      artists. Find the perfect addition to your collection today.
+    </p>
+  </div>
+</div>
+
+<div class="container pt-48 pb-16 px-4 mt-24">
+  <div class="row">
+    <div class="col-12">
+      <div class="flex justify-between items-center mb-8">
+        <h2 class="text-2xl font-extrabold tracking-tight text-gray-900">
+          Available Records
+        </h2>
+        <div class="col-md-4">
+          <input
+            type="text"
+            [(ngModel)]="searchText"
+            (ngModelChange)="onSearchChange()"
+            class="form-control"
+            placeholder="Search by title or year..."
+          />
+        </div>
+      </div>
+
+      @if (!isLoggedIn()) {
+      <div class="alert alert-warning p-2 mb-4 mt-4">
+        <small
+          ><i class="pi pi-exclamation-triangle me-2"></i>Sign in to interact
+          with the cart</small
+        >
+      </div>
+      }
+
+      <!-- Records Grid -->
+      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mt-2">
+        @for (record of paginatedRecords; track record.idRecord) {
+        <div class="col">
+          <div
+            class="card h-100 shadow-sm hover-shadow transition-all border-0 rounded-4 overflow-hidden"
+          >
+            <div class="position-relative" style="height: 200px">
+              <img
+                [src]="
+                  record.ImageUrl ||
+                  'https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80'
+                "
+                class="card-img-top h-100 w-100 object-fit-cover"
+                [alt]="record.titleRecord"
+                (click)="showImage(record)"
+                style="cursor: pointer"
+              />
+              <div class="position-absolute top-0 end-0 m-3">
+                <span
+                  class="badge rounded-pill"
+                  [ngClass]="{
+                    'bg-success': record.stock > 10,
+                    'bg-warning': record.stock <= 10 && record.stock > 0,
+                    'bg-danger': record.stock === 0
+                  }"
+                >
+                  {{
+                    record.stock > 0
+                      ? record.stock + " in stock"
+                      : "Out of Stock"
+                  }}
+                </span>
+              </div>
+            </div>
+            <div class="card-body d-flex flex-column p-4">
+              <div
+                class="d-flex justify-content-between align-items-start mb-2"
+              >
+                <h5 class="card-title fw-bold text-dark mb-0 text-truncate">
+                  {{ record.titleRecord }}
+                </h5>
+                <small class="text-muted">{{ record.yearOfPublication }}</small>
+              </div>
+              <p class="card-text text-secondary small mb-3">
+                {{ record.groupName }}
+              </p>
+
+              <div class="mt-auto d-flex flex-column gap-3">
+                <div class="d-flex justify-content-between align-items-center">
+                  <span class="fs-4 fw-bold text-success">{{
+                    record.price | currency : "EUR"
+                  }}</span>
+                </div>
+
+                @if (!isAdmin()) {
+                <div class="d-flex flex-column gap-2">
+                  @if (record.stock > 0) {
+                  <button
+                    class="btn w-100"
+                    [ngClass]="{
+                      'btn-outline-primary': isLoggedIn() && cartEnabled,
+                      'btn-outline-secondary': !isLoggedIn() || !cartEnabled
+                    }"
+                    (click)="addToCart(record)"
+                    [disabled]="
+                      !isLoggedIn() ||
+                      !cartEnabled ||
+                      record.stock <= 0 ||
+                      isAddingToCart
+                    "
+                  >
+                    <i class="pi pi-cart-plus me-1"></i> Add
+                  </button>
+                  } @if ((record.amount || 0) > 0) {
+                  <button
+                    class="btn btn-outline-danger w-100"
+                    (click)="removeFromCart(record)"
+                    [disabled]="isAddingToCart"
+                    title="Remove from Cart"
+                  >
+                    <i class="pi pi-trash me-1"></i> Remove ({{
+                      record.amount
+                    }})
+                  </button>
+                  }
+                </div>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+        }
+      </div>
+
+      <!-- Pagination -->
+      <div class="mt-4 mb-5 d-flex justify-content-center">
+        <nav class="d-flex align-items-center gap-2">
+          <button
+            (click)="prevPage()"
+            [disabled]="currentPage === 1"
+            [class.text-secondary]="currentPage === 1"
+            class="px-3 py-1 rounded border border-secondary bg-white text-dark hover:bg-light disabled:opacity-50 transition-colors duration-200"
+          >
+            Previous
+          </button>
+          <div class="d-flex gap-1">
+            @for (page of [].constructor(totalPages); track $index) {
+            <button
+              (click)="goToPage($index + 1)"
+              [style.font-weight]="
+                currentPage === $index + 1 ? 'bold' : 'normal'
+              "
+              class="px-3 py-1 rounded border border-secondary bg-white text-dark hover:bg-light transition-colors duration-200"
+            >
+              {{ $index + 1 }}
+            </button>
+            }
+          </div>
+          <button
+            (click)="nextPage()"
+            [disabled]="currentPage === totalPages"
+            [class.text-secondary]="currentPage === totalPages"
+            class="px-3 py-1 rounded border border-secondary bg-white text-dark hover:bg-light disabled:opacity-50 transition-colors duration-200"
+          >
+            Next
+          </button>
+        </nav>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p-confirmDialog></p-confirmDialog>
+
+<!-- Error Dialog -->
+<p-dialog
+  header="Notice"
+  [(visible)]="visibleError"
+  [modal]="true"
+  [style]="{ width: '400px' }"
+  [draggable]="false"
+  [resizable]="false"
+>
+  <div class="flex align-items-center gap-3">
+    <i class="pi pi-exclamation-circle text-orange-500 text-3xl"></i>
+    <span>{{ errorMessage }}</span>
+  </div>
+  <ng-template pTemplate="footer">
+    <button
+      pButton
+      label="Ok"
+      class="p-button-text"
+      (click)="visibleError = false"
+    ></button>
+  </ng-template>
+</p-dialog>
+
+<!-- Image Dialog -->
+<p-dialog
+  [(visible)]="visiblePhoto"
+  [modal]="false"
+  [style]="{ width: '450px' }"
+  [draggable]="false"
+  [resizable]="false"
+  header="Record Details"
+  styleClass="p-fluid"
+>
+  <ng-template pTemplate="content">
+    <div class="text-center">
+      <img
+        [src]="photo"
+        alt="Record Cover"
+        class="img-fluid rounded shadow-lg mb-3"
+        style="max-height: 400px; width: 100%; object-fit: cover"
+      />
+      <h3 class="fw-bold mb-1">{{ record.titleRecord }}</h3>
+      <p class="text-secondary mb-2">{{ record.groupName }}</p>
+      <h4 class="text-success fw-bold">
+        {{ record.price | currency : "EUR" }}
+      </h4>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<app-footer></app-footer>

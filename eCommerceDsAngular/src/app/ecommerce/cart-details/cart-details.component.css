@@ -1,0 +1,109 @@
+/* Alert styles */
+.alert {
+  padding: 15px;
+  margin-bottom: 20px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+}
+
+/* Success alert */
+.alert-success {
+  color: #3c763d;
+  background-color: #dff0d8;
+  border-color: #d6e9c6;
+}
+
+/* Error alert */
+.alert-danger {
+  color: #a94442;
+  background-color: #f2dede;
+  border-color: #ebccd1;
+}
+
+/* Table Stabilization */
+:host ::ng-deep .p-datatable {
+  table-layout: fixed;
+}
+
+.image-container {
+  width: 80px;
+  height: 80px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f8f9fa;
+  border-radius: 4px;
+}
+
+.image-container img {
+  object-fit: contain;
+}
+
+/* Column Widths */
+.col-image {
+  width: 100px;
+}
+.col-group {
+  width: 15%;
+}
+.col-title {
+  width: 25%;
+}
+.col-stock {
+  width: 80px;
+  text-align: center;
+}
+.col-amount {
+  width: 80px;
+  text-align: center;
+}
+.col-price {
+  width: 100px;
+  text-align: right;
+}
+.col-total {
+  width: 100px;
+  text-align: right;
+}
+.col-actions {
+  width: 220px;
+}
+
+:host ::ng-deep .p-button.action-btn,
+:host ::ng-deep .p-button.pay-btn {
+  min-width: 100px;
+  height: 40px;
+  border-radius: 0.375rem !important;
+  transition: none !important;
+}
+
+:host ::ng-deep .p-button.pay-btn {
+  min-width: 150px;
+  font-weight: 600;
+}
+
+:host ::ng-deep .p-button.action-btn .p-button-icon,
+:host ::ng-deep .p-button.pay-btn .p-button-icon {
+  transition: none !important;
+}
+
+:host ::ng-deep .p-button.action-btn .p-button-loading-icon,
+:host ::ng-deep .p-button.pay-btn .p-button-loading-icon {
+  margin-right: 8px;
+}
+
+/* Prevent footer jump */
+:host ::ng-deep .p-datatable-wrapper {
+  min-height: 400px;
+}
+
+/* Smooth Transitions */
+tr {
+  transition: background-color 0.2s ease;
+}
+
+td {
+  padding: 0.75rem !important;
+  vertical-align: middle !important;
+}

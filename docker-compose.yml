@@ -1,0 +1,82 @@
+services:
+  ecommercedsfastapi:
+    build:
+      context: ./eCommerceDsFastAPI
+      dockerfile: Dockerfile
+    ports:
+      - "5265:5000"
+    environment:
+      - PORT=5000
+      - CORS_ORIGINS=http://localhost:4200,http://localhost:3000,http://localhost:3001
+      - DB_PROVIDER=PostgreSQL
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_DATABASE=eCommerceDs
+      - DB_USER=postgres
+      - DB_PASSWORD=root
+      - JWT_KEY=secret
+      - STRIPE_SUCCESS_URL=http://localhost:4200/payment/success
+      - STRIPE_CANCEL_URL=http://localhost:4200/payment/cancel
+    depends_on:
+      postgres:
+        condition: service_healthy
+      db-migrations:
+        condition: service_completed_successfully
+    networks:
+      - ecommercedsnet
+
+  db-migrations:
+    build:
+      context: ./eCommerceDsFastAPI
+      dockerfile: Dockerfile
+    environment:
+      - DB_PROVIDER=PostgreSQL
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_DATABASE=eCommerceDs
+      - DB_USER=postgres
+      - DB_PASSWORD=root
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - ecommercedsnet
+    command: ["./run_migrations.sh"]
+
+  ecommercedsangular:
+    build:
+      context: ./eCommerceDsAngular
+      dockerfile: Dockerfile
+    ports:
+      - "4200:80"
+    environment:
+      - NODE_ENV=development
+    depends_on:
+      - ecommercedsfastapi
+    networks:
+      - ecommercedsnet
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_DB=eCommerceDs
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=root
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - ecommercedsnet
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+
+networks:
+  ecommercedsnet:
+    driver: bridge

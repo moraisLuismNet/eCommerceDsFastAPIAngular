@@ -1,0 +1,11 @@
+{
+  "name": "ecommerceds-fastapi-angular",
+  "version": "1.0.0",
+  "description": "Ecommerce System with Angular frontend and FastAPI backend",
+  "scripts": {
+    "start": "docker compose up -d",
+    "stop": "docker compose down",
+    "logs": "docker compose logs -f",
+    "rebuild": "docker compose build && docker compose up -d"
+  }
+}

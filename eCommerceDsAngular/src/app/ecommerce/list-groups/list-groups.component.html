@@ -1,0 +1,146 @@
+<div class="bg-white">
+  <!-- Hero Section -->
+  <div
+    class="bg-gray-900 pb-4 flex items-center"
+    style="background-color: #111827; padding-top: 2rem"
+  >
+    <div class="container text-center w-full">
+      <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-4">
+        Find your favorite artists
+      </h1>
+      <p class="text-lg text-white max-w-2xl mx-auto">
+        Explore our curated selection of music groups and discover new sounds,
+        discover and experience new sounds and artists with our exclusive
+        selection of records
+      </p>
+    </div>
+  </div>
+
+  <div class="container pt-48 pb-16 px-4 mt-24">
+    <div class="row">
+      <div class="col-12">
+        <div class="flex justify-between items-center mb-8">
+          <h2 class="text-2xl font-extrabold tracking-tight text-gray-900">
+            Available Groups
+          </h2>
+          <div class="col-md-4">
+            <input
+              type="text"
+              [(ngModel)]="searchText"
+              (ngModelChange)="onSearchChange()"
+              placeholder="Search by group name..."
+              class="form-control"
+            />
+          </div>
+        </div>
+
+        <!-- Search results as cards -->
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mt-2">
+          @for (group of paginatedGroups; track group.idGroup) {
+          <div class="col">
+            <div
+              class="card h-100 shadow-sm hover-shadow transition-all border-0 rounded-4 overflow-hidden"
+              style="cursor: pointer"
+              (click)="loadRecords(group.idGroup.toString())"
+            >
+              <div class="position-relative" style="height: 200px">
+                <img
+                  [src]="
+                    group.imageGroup ||
+                    'https://images.unsplash.com/photo-1514525253361-b83f859b73c0?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80'
+                  "
+                  class="card-img-top h-100 w-100 object-fit-cover"
+                  [alt]="group.nameGroup"
+                />
+              </div>
+              <div class="card-body d-flex flex-column p-4">
+                <h5 class="card-title fw-bold text-dark mb-1">
+                  {{ group.nameGroup }}
+                </h5>
+                <p class="card-text text-muted small mb-3">
+                  <i class="pi pi-tag me-1"></i>
+                  {{ group.nameMusicGenre || group.musicGenre }}
+                </p>
+
+                <div class="mt-auto d-flex flex-column gap-3">
+                  <div class="text-secondary small">
+                    <i class="pi pi-disc me-1"></i>
+                    <span class="fw-semibold">{{
+                      group.recordCount || 0
+                    }}</span>
+                    Records
+                  </div>
+                  @if ((group.recordCount || 0) > 0) {
+                  <button
+                    class="btn btn-outline-primary w-100 px-3"
+                    (click)="
+                      $event.stopPropagation();
+                      loadRecords(group.idGroup.toString())
+                    "
+                  >
+                    View Records
+                  </button>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+          }
+        </div>
+
+        <!-- Pagination -->
+        <div class="mt-4 mb-5 d-flex justify-content-center">
+          <nav class="d-flex align-items-center gap-2">
+            <button
+              (click)="prevPage()"
+              [disabled]="currentPage === 1"
+              [class.text-secondary]="currentPage === 1"
+              class="px-3 py-1 rounded border border-secondary bg-white text-dark hover:bg-light disabled:opacity-50 transition-colors duration-200"
+            >
+              Previous
+            </button>
+            <div class="d-flex gap-1">
+              @for (page of [].constructor(totalPages); track $index) {
+              <button
+                (click)="goToPage($index + 1)"
+                [style.font-weight]="
+                  currentPage === $index + 1 ? 'bold' : 'normal'
+                "
+                class="px-3 py-1 rounded border border-secondary bg-white text-dark hover:bg-light transition-colors duration-200"
+              >
+                {{ $index + 1 }}
+              </button>
+              }
+            </div>
+            <button
+              (click)="nextPage()"
+              [disabled]="currentPage === totalPages"
+              [class.text-secondary]="currentPage === totalPages"
+              class="px-3 py-1 rounded border border-secondary bg-white text-dark hover:bg-light disabled:opacity-50 transition-colors duration-200"
+            >
+              Next
+            </button>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p-confirmDialog></p-confirmDialog>
+  <p-dialog
+    header="Alert"
+    [(visible)]="visibleError"
+    [style]="{ width: '50vw' }"
+  >
+    <p>{{ errorMessage }}</p>
+  </p-dialog>
+  <p-dialog [(visible)]="visiblePhoto" [style]="{ width: '30vw' }">
+    <ng-template pTemplate="header">
+      <span class="header-text">
+        {{ group.nameGroup }}<br />{{ group.musicGenre }}</span
+      >
+    </ng-template>
+    <img [src]="photo" alt="Photo of the group" class="img-fluid" />
+  </p-dialog>
+  <app-footer></app-footer>
+</div>
