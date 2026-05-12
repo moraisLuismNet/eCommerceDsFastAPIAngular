@@ -122,6 +122,3 @@ ng build
 
 
 
-
-[DeepWiki moraisLuismNet/eCommerceDsAngular](https://deepwiki.com/moraisLuismNet/eCommerceDsAngular)
-
