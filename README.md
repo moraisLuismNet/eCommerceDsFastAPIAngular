@@ -184,8 +184,8 @@ uvicorn main:app --reload --host 0.0.0.0 --port 5000
 
 ## 🔗 Links
 
-- [Frontend Documentation](./eCommerceDsAngular/README.md)
-- [Backend Documentation](./eCommerceDsFastAPI/README.md)
+- [Frontend Documentation](eCommerceDsAngular/README.md)
+- [Backend Documentation](eCommerceDsFastAPI/README.md)
 - [DeepWiki Project Page](https://deepwiki.com/moraisLuismNet/eCommerceDsFastAPIAngular)
 
 ---
